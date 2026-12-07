@@ -350,6 +350,66 @@ build_decile_deliverable <- function(shares_long, macro_per_scn) {
   out[order(variant, share_mode, labor, realization, income_concept, decile)]
 }
 
+# Tax-Simulator's convention for who bears a corporate tax change
+# (distribution.R at the pin): labor's part phases in linearly from zero in
+# the first year of the change to its maximum after the phase-in years; the
+# rest falls on capital income.
+.CORP_LABOR_BURDEN_MAX   <- 0.2
+.CORP_LABOR_PHASE_YEARS  <- 10
+
+# Labor's share of the corporate tax change in `year` for each (variant,
+# share_mode), counted from the first year its corporate change is not
+# zero. A macro sidecar without a `year` column is a single-year run, whose
+# only year is its first.
+.corp_labor_burden_share <- function(runscript_path, policy_year) {
+  macro <- fread(sub("\\.csv$", "_macro.csv", runscript_path))
+  if (!"year" %in% names(macro)) macro[, year := policy_year]
+  first <- macro[delta_R_CIT != 0, .(first_year = min(year)),
+                 by = .(variant, share_mode)]
+  first[, labor_burden_share := .CORP_LABOR_BURDEN_MAX *
+          pmax(0, pmin(1, (policy_year - first_year) / .CORP_LABOR_PHASE_YEARS))]
+  first[]
+}
+
+# Corporate-incidence table (Version 1.2 B4): the corporate tax change,
+# which the cash distribution tables leave out, assigned to baseline
+# deciles with Tax-Simulator's key. One row per (scenario_id, decile);
+# dollar columns in $ billions. `tax_change_cash_B` is the change in the
+# taxes atr_decile carries (cash basis), for comparison.
+build_corporate_incidence <- function(corp_key, atr_decile, macro_per_scn,
+                                      labor_burden) {
+  cells <- macro_per_scn[, .(scenario_id, labor, realization, delta_R_CIT,
+                             variant    = as.character(variant),
+                             share_mode = as.character(share_mode))]
+  cells <- merge(cells,
+                 labor_burden[, .(variant, share_mode, labor_burden_share)],
+                 by = c("variant", "share_mode"), all.x = TRUE)
+  cells[delta_R_CIT == 0 & is.na(labor_burden_share), labor_burden_share := 0]
+  if (anyNA(cells$labor_burden_share)) {
+    cli::cli_abort("No labor burden share for {.val {cells[is.na(labor_burden_share), scenario_id]}}.")
+  }
+  out <- merge(cells[, .(scenario_id, variant, share_mode, labor, realization,
+                         delta_R_CIT, labor_burden_share, join = 1L)],
+               corp_key[, .(decile, labor_key_share, capital_key_share,
+                            aftertax_base_d_B, join = 1L)],
+               by = "join", allow.cartesian = TRUE)
+  out[, corp_tax_labor_B   := delta_R_CIT * labor_burden_share * labor_key_share]
+  out[, corp_tax_capital_B := delta_R_CIT * (1 - labor_burden_share) * capital_key_share]
+  out[, corp_tax_B         := corp_tax_labor_B + corp_tax_capital_B]
+  out <- merge(out,
+               atr_decile[, .(scenario_id, decile,
+                              tax_change_cash_B = tax_cf_d_B - tax_base_d_B)],
+               by = c("scenario_id", "decile"))
+  out[, tax_change_with_corp_B := tax_change_cash_B + corp_tax_B]
+  out[, corp_tax_pct_aftertax  := 100 * corp_tax_B / aftertax_base_d_B]
+  out <- out[, .(scenario_id, variant, share_mode, labor, realization, decile,
+                 labor_burden_share, corp_tax_labor_B, corp_tax_capital_B,
+                 corp_tax_B, tax_change_cash_B, tax_change_with_corp_B,
+                 aftertax_base_d_B, corp_tax_pct_aftertax)]
+  .attach_axis_labels(out)
+  out[order(variant, share_mode, labor, realization, decile)]
+}
+
 # Revenue-to-GDP table for the publishable bundle. One row per
 # scenario_id. Two pairs of columns:
 #
@@ -1080,6 +1140,15 @@ assemble_deliverables <- function(
       read_runscript_sidecar(runscript_path, "cell_params", year), params_yaml, year)
   }
 
+  corp_inc <- NULL
+  corp_key_fp <- file.path(agg_dir, sprintf("corp_incidence_key_%d.csv", year))
+  atr_fp      <- file.path(agg_dir, sprintf("atr_decile_%d.csv", year))
+  if (file.exists(corp_key_fp) && file.exists(atr_fp)) {
+    corp_inc <- build_corporate_incidence(
+      fread(corp_key_fp), fread(atr_fp), macro_per_scn,
+      .corp_labor_burden_share(runscript_path, year))
+  }
+
   dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
   long_fp <- file.path(out_dir, sprintf("revenue_grid_%d.csv",      year))
   wide_fp <- file.path(out_dir, sprintf("revenue_grid_wide_%d.csv", year))
@@ -1113,6 +1182,11 @@ assemble_deliverables <- function(
                           sprintf("national_income_reconciliation_%d.csv", year))
     fwrite(recon, recon_fp)
     msgs <- c(msgs, "Wrote {.path {recon_fp}} ({nrow(recon)} rows)")
+  }
+  if (!is.null(corp_inc)) {
+    corp_inc_fp <- file.path(out_dir, sprintf("corporate_incidence_%d.csv", year))
+    fwrite(corp_inc, corp_inc_fp)
+    msgs <- c(msgs, "Wrote {.path {corp_inc_fp}} ({nrow(corp_inc)} rows)")
   }
   cli::cli_inform(msgs)
 

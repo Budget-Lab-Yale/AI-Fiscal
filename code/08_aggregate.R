@@ -417,6 +417,53 @@ build_inequality_delta_tables <- function(output_root, runscript_path, year,
   )
 }
 
+# Decile of baseline pretax (expanded) income, weighted. One definition for
+# every table that pins households to their baseline decile.
+.baseline_decile <- function(expanded_inc, weight, n_deciles = 10L) {
+  cuts <- weighted_quantile(expanded_inc, weight,
+                             seq_len(n_deciles - 1L) / n_deciles)
+  pmin(findInterval(expanded_inc, c(-Inf, cuts, Inf), rightmost.closed = TRUE),
+       n_deciles)
+}
+
+# Income columns of Tax-Simulator's detail file behind its corporate-tax
+# incidence key (src/data/post_processing/distribution.R at the pin).
+.CORP_KEY_DETAIL_COLS <- c("wages", "sole_prop", "part_scorp", "farm",
+                           "txbl_int", "exempt_int", "div_ord", "div_pref",
+                           "kg_st", "kg_lt")
+# Share of sole-proprietor, partnership, S-corporation, and farm income that
+# the key counts as labor; the rest is capital.
+.CORP_KEY_BUSINESS_LABOR_SHARE <- 0.8
+
+# Each baseline decile's share of the two keys Tax-Simulator uses to assign
+# a corporate tax change to households: labor income and capital income,
+# both from the baseline detail file and floored at zero per unit, as in
+# its distribution.R. Non-dependents only. Columns: decile,
+# labor_key_share, capital_key_share (each sums to 1), aftertax_base_d_B.
+build_corp_incidence_key <- function(output_root, year, runtype = "static",
+                                     n_deciles = 10L) {
+  bl <- read_detail(output_root, "baseline", year, runtype)[dep_status == 0]
+  missing_cols <- setdiff(c(.CORP_KEY_DETAIL_COLS, "liab_iit_net", "liab_pr"),
+                          names(bl))
+  if (length(missing_cols)) {
+    cli::cli_abort("Baseline detail file lacks {.val {missing_cols}}.")
+  }
+  bl[, decile := .baseline_decile(expanded_inc, weight, n_deciles)]
+  bl[, business := sole_prop + part_scorp + farm]
+  bl[, labor_key := pmax(0, wages + .CORP_KEY_BUSINESS_LABOR_SHARE * business)]
+  bl[, capital_key := pmax(0, (1 - .CORP_KEY_BUSINESS_LABOR_SHARE) * business +
+                              txbl_int + exempt_int + div_ord + div_pref +
+                              kg_st + kg_lt)]
+  key <- bl[, .(
+    labor_key_share   = sum(weight * labor_key),
+    capital_key_share = sum(weight * capital_key),
+    aftertax_base_d_B = sum(weight * (expanded_inc - liab_iit_net - liab_pr)) / 1e9
+  ), by = decile][order(decile)]
+  key[, labor_key_share   := labor_key_share   / sum(labor_key_share)]
+  key[, capital_key_share := capital_key_share / sum(capital_key_share)]
+  key[]
+}
+
 # Per-(scenario_id, decile) building blocks for the ATR-by-decile
 # figures. Deciles are anchored to BASELINE pretax (expanded_inc) so
 # the same household stays in the same decile across the baseline-vs-cf
@@ -451,11 +498,7 @@ build_atr_decile <- function(output_root, runscript_path, year,
                liab_iit_b     = liab_iit_net,
                liab_pr_b      = if (bl_has_pr) liab_pr else 0)]
 
-  cuts <- weighted_quantile(bl$expanded_inc_b, bl$weight,
-                             seq_len(n_deciles - 1L) / n_deciles)
-  bl[, decile := findInterval(expanded_inc_b, c(-Inf, cuts, Inf),
-                               rightmost.closed = TRUE)]
-  bl[decile > n_deciles, decile := n_deciles]
+  bl[, decile := .baseline_decile(expanded_inc_b, weight, n_deciles)]
 
   tax_b_expr <- if (tax_set == "iit_pr") {
     quote(liab_iit_b + liab_pr_b)
@@ -1158,6 +1201,15 @@ aggregate_tax_sim_output <- function(
     }
   )
 
+  corp_key <- tryCatch(
+    build_corp_incidence_key(output_root, year, runtype),
+    error = function(e) {
+      cli::cli_warn(c("build_corp_incidence_key failed: {conditionMessage(e)}",
+                       i = "Skipping corp_incidence_key_{year}.csv this run."))
+      NULL
+    }
+  )
+
   dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
   fwrite(rev,         file.path(out_dir, sprintf("revenue_deltas_%d.csv", year)))
   fwrite(ineq$gini,   file.path(out_dir, sprintf("gini_deltas_%d.csv",   year)))
@@ -1173,6 +1225,11 @@ aggregate_tax_sim_output <- function(
     fwrite(atr_dec, file.path(out_dir, sprintf("atr_decile_%d.csv", year)))
     msgs <- c(msgs,
       "Wrote {.path {out_dir}}/atr_decile_{year}.csv ({nrow(atr_dec)} rows)")
+  }
+  if (!is.null(corp_key)) {
+    fwrite(corp_key, file.path(out_dir, sprintf("corp_incidence_key_%d.csv", year)))
+    msgs <- c(msgs,
+      "Wrote {.path {out_dir}}/corp_incidence_key_{year}.csv ({nrow(corp_key)} rows)")
   }
   if (!is.null(decomp)) {
     fwrite(decomp, file.path(out_dir, sprintf("revenue_decomp_%d.csv", year)))

@@ -234,3 +234,43 @@ test_that("build_inequality_delta_tables: progressive shock raises pretax Gini, 
     expect_true(all(abs(by_grp$s_c - 1) < 1e-10))
   })
 })
+
+test_that("corporate incidence sums to the corporate change and phases labor in", {
+  with_fake_vintage(function(vint, rs) {
+    n <- 400
+    bl <- data.table::data.table(
+      id = seq_len(n), weight = 1, dep_status = 0L,
+      expanded_inc = seq(1e4, 4e5, length.out = n),
+      liab_iit_net = 0, liab_pr = 0,
+      wages = seq(1e4, 2e5, length.out = n), sole_prop = 0, part_scorp = 0,
+      farm = 0, txbl_int = 0, exempt_int = 0, div_ord = 0, div_pref = 0,
+      kg_st = 0, kg_lt = c(rep(-5e3, n / 2), seq(0, 2e5, length.out = n / 2)))
+    mock_detail(vint, "baseline", 2030, bl)
+    key <- build_corp_incidence_key(vint, 2030)
+    expect_equal(sum(key$labor_key_share), 1)
+    expect_equal(sum(key$capital_key_share), 1)
+    # Units with a net loss carry none of the capital key (floored at zero).
+    expect_equal(key[decile <= 5, sum(capital_key_share)], 0)
+
+    macro_fp <- sub("\\.csv$", "_macro.csv", rs)
+    data.table::fwrite(data.table::data.table(
+      year = 2025:2030, variant = "M", share_mode = "R",
+      delta_R_CIT = c(0, 0, 5e9, 1e10, 2e10, 3e10)), macro_fp)
+    on.exit(unlink(macro_fp))
+    burden <- .corp_labor_burden_share(rs, 2030)
+    expect_equal(burden$labor_burden_share, 0.2 * (2030 - 2027) / 10)
+    expect_equal(.corp_labor_burden_share(rs, 2027)$labor_burden_share, 0)
+
+    macro_per_scn <- data.table::data.table(
+      scenario_id = "ai_M_R_S0_V1", variant = factor("M"),
+      share_mode = factor("R"), labor = factor("S0"),
+      realization = factor("V1"), delta_R_CIT = 30)
+    atr <- data.table::data.table(scenario_id = "ai_M_R_S0_V1", decile = 1:10,
+                                  tax_base_d_B = 0, tax_cf_d_B = 1)
+    inc <- build_corporate_incidence(key, atr, macro_per_scn, burden)
+    expect_equal(nrow(inc), 10)
+    expect_equal(sum(inc$corp_tax_B), 30)
+    expect_equal(sum(inc$corp_tax_labor_B), 30 * 0.06)
+    expect_equal(inc$tax_change_with_corp_B, 1 + inc$corp_tax_B)
+  })
+})

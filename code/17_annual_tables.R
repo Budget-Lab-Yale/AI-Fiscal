@@ -15,7 +15,8 @@ suppressPackageStartupMessages({
   "revenue_grid", "revenue_grid_wide", "revenue_deltas", "revenue_decomp",
   "income_deltas", "gini_deltas", "share_deltas", "atr_decile",
   "decile_panel", "revenue_to_gdp", "share_mode_comparison",
-  "national_income_reconciliation"
+  "national_income_reconciliation", "corp_incidence_key",
+  "corporate_incidence"
 )
 
 # Columns of revenue_grid_wide that identify a scenario rather than hold a
