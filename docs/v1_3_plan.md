@@ -203,8 +203,13 @@ automated reads, so CBO's February outlook was read from the govinfo copy
 ## 7. Work, in order
 
 1. **Checks that cost little.**
-   - Whether the survey report was revised on 2026-05-20, after the
-     appendix our inputs come from **(S)** [23].
+   - ~~Whether the survey report was revised after the appendix our
+     inputs come from.~~ **Checked 2026-12-07 (P)** [24]: the report was
+     revised on 2026-05-20 (v1.1), and every input is unchanged.
+     Economists' medians, Tables 19, 20, 39, and 40: growth 2.0 / 2.6 /
+     3.3 percent to 2030 and 2.0 / 2.8 / 3.5 percent to 2050; labor share
+     55.0 / 54.0 / 52.0 percent in 2030 and 52.0 / 50.0 / 45.0 percent in
+     2050; 2025 base 55.48 percent. Table numbers are the same.
    - Refresh the early-evidence snapshot after BLS's revised 2026 Q3
      release (8 December) and BEA's third estimate (23 December):
      `Rscript code/18_early_evidence.R <run dir> --refresh`.
@@ -288,3 +293,7 @@ automated reads, so CBO's February outlook was read from the govinfo copy
 23. Third Way, "How Will AI Impact the Federal Budget", 17 June 2026,
     <https://www.thirdway.org/memo/how-will-ai-impact-the-federal-budget>
     (footnote citing the revision).
+24. Karger et al., "Forecasting the Economic Effects of AI", Forecasting
+    Research Institute, first published 2026-03-31, last revised
+    2026-05-20 (v1.1),
+    <https://forecastingresearch.org/pdf/economic-effects-of-ai.pdf>.
