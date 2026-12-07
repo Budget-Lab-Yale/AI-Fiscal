@@ -145,6 +145,7 @@ orchestrator (00_ai_fiscal_sim.R)
 | `code/16_chart_data.R` | Website figure data per run (`config/charts.yaml` → `<run>/charts/<collection>/`); builders reuse `10_figures.R`'s `fig_*()` data via `.load_figure_inputs()`. Validates/renders via `tools/charts.mjs` when Node is present. |
 | `code/17_annual_tables.R` | Annual window (Version 1.2 A3): stacks each fiscal year's tables into `<table>_by_year.csv` and writes `revenue_window_totals.csv` (FY2027-2036). Called by the orchestrator. |
 | `code/18_early_evidence.R` | Standalone (Version 1.2 A5): `Rscript code/18_early_evidence.R <run dir> [--refresh]` compares observed 2026 labor share, GDP, and FY2026 receipts with each preset's path and nowcast. |
+| `code/19_release_tables.R` | Standalone (Version 1.2 rung 5): `Rscript code/19_release_tables.R <reference run dir>` writes the FY2030 bridge from v1.0.1 and the parameter register into that run's `tables/`, reading the runs named at the top of the file. |
 | `tools/charts.mjs` | Chart-engine CLI wrapper (validate / render / png / pin-check) over a collection folder; `npm run charts:*`. |
 | `code/paper_figure_data.R` | Post-processor (not in the orchestrator). Assembles the policy draft's exhibits into `paper_figure_data_<year>.xlsx` in draft order, and regenerates the two appendix context charts (Fig A1 GDP growth, A2 labor share) from FRED — data sheets + PNGs. |
 | `code/make_synthetic_tax_units.R` | Regenerate the committed synthetic fixture from a real vintage. |

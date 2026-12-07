@@ -840,6 +840,47 @@ year 2029 while its growth is barely above CBO's.
 Full runs need the cluster; the laptop cannot reach it over ssh, so work moves
 between machines through pushes to this branch.
 
+**Rung 5 (2026-12-07).** The 2030-only release, built on a fresh
+reference run.
+
+- *Release run.* `v1_2_reference-202612070835` (job 36020419; AI-Fiscal
+  `dd607c9`, clean tree; Tax-Simulator `256f03ea9`, patched; Tax-Data
+  `2026050315`; 36 min on 12 cores, peak 281 GB; `status: succeeded`).
+  `tests/server/compare_run_tables.R` against
+  `v1_2_reference-202610291912`: all 146 shared tables match (the script
+  reports `FAIL 2 of 148` for the two `early_evidence_*` tables, which
+  `code/18_early_evidence.R` writes after a run and Version 1.2 does not
+  publish). The 13 website figures validate and render on it, with data
+  identical to the October run's.
+- *B4.* `08` writes each baseline decile's share of Tax-Simulator's labor
+  and capital incidence keys (`corp_incidence_key_<year>.csv`) and `09`
+  assigns the corporate change with them (`corporate_incidence_<year>.csv`).
+  Labor's part counts from the first year the corporate change is not
+  zero (2026 on the annual path), so it is 8 percent in 2030. Moderate,
+  labor share falls, proportional, 2030: of the $28.9B corporate change,
+  $23.4B is assigned to the top decile and $2.0B to the ninth; the cash
+  column beside it (individual income tax, calendar year) is $92.0B, of
+  which $64.6B in the top decile. The first decile's baseline after-tax
+  income is negative, so its percentage column is not meaningful.
+- *Bridge and register.* `code/19_release_tables.R <run dir>` writes
+  `bridge_fy2030.csv` and `parameter_register_fy2030.csv` into the run.
+  Corrected Version 1 and the reference differ at FY2030 only by
+  `shock.sector`, so the bridge is six existing runs with one change
+  each: 113.3 → 104.8 → 116.5 → 115.5 → 114.7 → 133.8 (Moderate, labor
+  share falls, proportional). Register, Moderate, change from $133.8B:
+  shares fixed +71.0; expansive / compressive labor rule +27.2 / −25.5;
+  deferred retirement −16.8; AI gains realized at 0.25 / 0.5 / 0.75
+  −9.6 / −6.4 / −3.2 (against the concentrating allocator); 25 percent
+  of the corporate increment as interest −7.2, abroad −2.4;
+  concentrating allocator +1.0.
+- *Text.* `docs/ai_fiscal_methodology.md` revised for Version 1.2;
+  `CHANGELOG.md` entry `[1.2.0]` (unreleased); `docs/update_v1.2.md`, a
+  draft change note for the article update.
+- *Left for the release itself:* the publish step into
+  `budget-lab-charts` (F4), the article text, the tag, and adding the
+  release run to the repository. `decks/build_deck_data.R` still names
+  the October reference run.
+
 ## Version 1.3
 
 The ten-year window, the re-anchoring to current data, and the move to
