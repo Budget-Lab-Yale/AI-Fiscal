@@ -45,6 +45,36 @@ Version 2.1. Retirement balances and withdrawals (D11) stay as in Version 1.
 Generating the shock with a diffusion, task-based, or macro model is out of
 scope.
 
+## Release split: Version 1.2 and Version 1.3 (SET 2026-12-06)
+
+The work on this branch is released in two steps (John, 2026-12-06).
+
+- **Version 1.2 is the update to the FY2030 number**, published as an update
+  to the original article (Decision 5). It carries every change in
+  workstreams A1, A2, B, and C, the fiscal-year blend, and the residual
+  rule, and reports fiscal year 2030 only. The numbers are read from the
+  annual reference run (`v1_2_reference`): FY2030 uses the shock in tax
+  years 2029 and 2030 alone, so it is the same under every post-2030 rule
+  (Moderate, labor share falls, proportional, with the corporate tax:
+  $133.8B). The one path assumption it does carry is the 2029 point of the
+  straight-line 2025-2030 path, about a quarter of FY2030 individual income
+  tax.
+- **Version 1.3 is a further update** with (a) the ten-year window
+  (FY2027-2036) and the post-2030 rules, and (b) the starting point
+  re-anchored to the most recent labor-share and growth data. See
+  [`v1_3_plan.md`](v1_3_plan.md).
+
+Why split: the FY2030 number rests on the survey and on the accounting;
+the ten-year total rests mostly on a rule of ours for the years after 2030
+(Moderate: $1,260B holding the 2030 gap, $2,313B moving to the 2050 values,
+87 percent of the latter from FY2031-2036), and the first year of observed
+data already sits outside every preset's path (A5).
+
+The annual-window code (A3, A4), the early-evidence script (A5), and the
+ten-year runs stay on the branch; Version 1.2 does not publish their
+results. Records of them below are unchanged and now describe Version 1.3
+inputs.
+
 ## The rule for every change: v1.0.1 is a setting
 
 Each change enters as a parameter or switch in
@@ -331,11 +361,31 @@ v1.0.1, and the rung's revenue effect recorded.
 | 2 | B1 reconciliation, B2 corporate ratio, B3 rent and interest — **DONE 2026-10-28** | laptop, then server |
 | 3 | C1 payout and realization, C2 allocator, C3 sensitivities — **DONE 2026-10-28** | laptop, then server |
 | 4 | A3 annual paths and A4 generic shock input (ten fiscal years); A5 early-evidence check — **DONE 2026-10-28** | server |
-| 5 | B4 incidence table, register, outputs, figures; methodology doc and CHANGELOG | server + laptop |
+| 5 | Version 1.2 release, FY2030 only: B4 incidence table, register, the 13 published figures on the reference run, bridge table, methodology doc and CHANGELOG (list below) | server + laptop |
 
 Rungs 1–3 stay single-year (2030) so each effect is comparable to the
 published numbers. The ten-year window comes last because it multiplies run
 time and changes every output's shape.
+
+**Rung 5 as a 2030-only release (2026-12-06).** Everything reads the
+reference run `v1_2_reference-202610291912` at fiscal year 2030; no new
+Tax-Simulator run is needed unless B4 requires one.
+
+1. *B4.* The corporate-incidence table for FY2030, secondary to the cash
+   panel.
+2. *Bridge.* v1.0.1 → corrected Version 1 → Version 1.2 for the headline
+   cells (Moderate: 113.3 → 114.7 → 133.8), one step per change, from the
+   existing runs.
+3. *Register.* The light parameter register (D14) for the Version 1.2
+   parameters, with FY2030 revenue at stake; the paired concentration and
+   `m_AI` sensitivities and the corporate-increment sensitivities at FY2030.
+4. *Figures.* The 13 published figures rebuilt on the reference run at
+   2030 through the chart pipeline (F3, F4), in the existing `ai-fiscal`
+   collection. The ten-year figure set (F5) moves to Version 1.3.
+5. *Text.* Methodology document, CHANGELOG entry, and the article update.
+6. *Not published in 1.2:* `revenue_window_totals.csv`, the `_by_year`
+   tables beyond FY2030, the post-2030 and deferred-retirement
+   sensitivities, the early-evidence exhibit, the FY2026 nowcast year.
 
 **Rung 0 choices (SET 2026-10-28).**
 
@@ -790,9 +840,16 @@ year 2029 while its growth is barely above CBO's.
 Full runs need the cluster; the laptop cannot reach it over ssh, so work moves
 between machines through pushes to this branch.
 
+## Version 1.3
+
+The ten-year window, the re-anchoring to current data, and the move to
+Tax-Data's rebuilt file are planned in
+[`v1_3_plan.md`](v1_3_plan.md), written 2026-12-07 with the research
+behind it. The rung 4 records above are its starting point.
+
 ## Decisions
 
-Decisions 1–4 were settled by John on 2026-10-28 and 6 on 2026-10-29; 5 is still open.
+Decisions 1–4 were settled by John on 2026-10-28, 6 on 2026-10-29, and 5 and 7 on 2026-12-06.
 
 1. **A2 bridge method — SET.** The survey's labor-share change applies
    within nonfarm business only; other sectors stay at their baseline
@@ -830,9 +887,9 @@ Decisions 1–4 were settled by John on 2026-10-28 and 6 on 2026-10-29; 5 is sti
    corporate equities and mutual funds and 53 percent of private
    businesses; top 0.1 percent 24 and 28 percent) with `m_AI` in
    {0.75, 0.5, 0.25}.
-5. **Release form — OPEN.** A new article for Version 1.2 or an update to the
-   existing one. This determines the chart collection slug, which is
-   permanent once published. Needed before figure step F5.
+5. **Release form — SET 2026-12-06: an update to the original article.**
+   Version 1.2 is not a new article, so the published figures keep the
+   existing chart collection.
 6. **Post-2030 default — SET 2026-10-29: `to_2050`.** Karger's growth rate
    and labor share are one joint prediction at each horizon, so after 2030
    both move together, in straight lines from the 2030 pair to the 2050
@@ -867,3 +924,7 @@ Decisions 1–4 were settled by John on 2026-10-28 and 6 on 2026-10-29; 5 is sti
    proportional, with the macro corporate-tax layer): FY2030 $133.8B,
    FY2027-2036 $2,313.0B (Slow $131.5B, Rapid $4,328.7B). Deck data rebuilt
    from these runs; FY2026-2030 values unchanged.
+7. **Release split — SET 2026-12-06.** Version 1.2 publishes the FY2030
+   update; the ten-year window and a re-anchoring to current data are
+   Version 1.3 (see "Release split" and `v1_3_plan.md`). Decision 6 stands
+   as the window's default rule and now applies to Version 1.3.
