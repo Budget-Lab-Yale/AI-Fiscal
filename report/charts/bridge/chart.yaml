@@ -1,0 +1,16 @@
+chartType: bar
+title: "Estimated revenue gain at each step from Version 1.0.1 to Version 1.2"
+subtitle: "Change in federal revenue, Moderate scenario, proportional labor income growth, FY 2030, Billions USD"
+xAxisType: categorical
+orientation: vertical
+
+columns:
+  x: step
+  value: revenue_change_B
+  series: share_mode
+
+x_order: ["Version 1.0.1", "1. CBO growth path", "2. Full fiscal year", "3. No assets, no flow", "4. Allocation base", "5. Nonfarm business"]
+series_order: [Fixed, Reallocated]
+
+source: "The Budget Lab AI-Revenue Microsimulation Model."
+data: data.csv

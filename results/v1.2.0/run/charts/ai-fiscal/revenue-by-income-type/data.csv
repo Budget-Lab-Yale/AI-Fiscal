@@ -1,0 +1,37 @@
+ai_speed,labor_dist,component_label,delta_B
+Moderate,Proportional,Labor,57.7818296645273
+Moderate,Compressive,Labor,32.3100601341148
+Moderate,Expansive,Labor,84.8864274911221
+Rapid,Proportional,Labor,79.4215645326112
+Rapid,Compressive,Labor,28.5904834583434
+Rapid,Expansive,Labor,137.320628120021
+Slow,Proportional,Labor,-14.7354512124293
+Slow,Compressive,Labor,-17.7057785222651
+Slow,Expansive,Labor,-11.744016256549
+Moderate,Proportional,Capital,47.1035699363156
+Moderate,Compressive,Capital,47.1035699363156
+Moderate,Expansive,Capital,47.1035699363156
+Rapid,Proportional,Capital,105.730725864443
+Rapid,Compressive,Capital,105.730725864443
+Rapid,Expansive,Capital,105.730725864443
+Slow,Proportional,Capital,9.7099916354091
+Slow,Compressive,Capital,9.7099916354091
+Slow,Expansive,Capital,9.7099916354091
+Moderate,Proportional,Interaction,0.0548380033251306
+Moderate,Compressive,Interaction,0.0270337581778222
+Moderate,Expansive,Interaction,0.131113135746091
+Rapid,Proportional,Interaction,0.224012637327178
+Rapid,Compressive,Interaction,-0.100299210661433
+Rapid,Expansive,Interaction,0.50691482349157
+Slow,Proportional,Interaction,-0.00297271119870857
+Slow,Compressive,Interaction,-0.00351480588597042
+Slow,Expansive,Interaction,-0.00192810667886079
+Moderate,Proportional,Macro CIT,28.9071216700658
+Moderate,Compressive,Macro CIT,28.9071216700658
+Moderate,Expansive,Macro CIT,28.9071216700658
+Rapid,Proportional,Macro CIT,64.1837460967301
+Rapid,Compressive,Macro CIT,64.1837460967301
+Rapid,Expansive,Macro CIT,64.1837460967301
+Slow,Proportional,Macro CIT,6.11624875679149
+Slow,Compressive,Macro CIT,6.11624875679149
+Slow,Expansive,Macro CIT,6.11624875679149

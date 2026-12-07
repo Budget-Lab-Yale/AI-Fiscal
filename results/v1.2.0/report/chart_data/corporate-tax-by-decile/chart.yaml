@@ -1,0 +1,21 @@
+chartType: stacked
+title: "Tax changes by income decile, with the corporate tax assigned to households"
+subtitle: "Change in taxes by decile of baseline pre-tax income, Moderate scenario, proportional labor income growth, 2030, Billions USD"
+xAxisType: categorical
+x_axis_title: Income decile
+
+columns:
+  x: decile
+  value: tax_change_B
+  series: tax
+
+series_order: ["Individual income tax", "Corporate tax on capital income", "Corporate tax on labor income"]
+series_colors:
+  "Individual income tax": blue
+  "Corporate tax on capital income": amber
+  "Corporate tax on labor income": violet
+barStack:
+  netDisplay: none
+
+source: "The Budget Lab AI-Revenue Microsimulation Model."
+data: data.csv

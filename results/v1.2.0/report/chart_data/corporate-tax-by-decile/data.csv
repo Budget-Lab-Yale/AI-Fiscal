@@ -1,0 +1,31 @@
+decile,tax,tax_change_B
+1,Individual income tax,0.145151086687701
+2,Individual income tax,0.0658734731799022
+3,Individual income tax,0.341084524698601
+4,Individual income tax,0.9531194766816
+5,Individual income tax,1.6772842488531
+6,Individual income tax,2.4302557109821
+7,Individual income tax,3.956814784871
+8,Individual income tax,5.31909004608798
+9,Individual income tax,12.585013988695
+10,Individual income tax,64.5518027195103
+1,Corporate tax on capital income,0.220764316229701
+2,Corporate tax on capital income,0.0880589759805295
+3,Corporate tax on capital income,0.180564358288445
+4,Corporate tax on capital income,0.205081444739398
+5,Corporate tax on capital income,0.223147290659854
+6,Corporate tax on capital income,0.370216267359401
+7,Corporate tax on capital income,0.475874316146856
+8,Corporate tax on capital income,0.823445187407195
+9,Corporate tax on capital income,1.69968871708297
+10,Corporate tax on capital income,22.3077110625662
+1,Corporate tax on labor income,0.0204479625682392
+2,Corporate tax on labor income,0.0341815320882135
+3,Corporate tax on labor income,0.0458959010255164
+4,Corporate tax on labor income,0.0762445486215202
+5,Corporate tax on labor income,0.115576660648025
+6,Corporate tax on labor income,0.142103908434762
+7,Corporate tax on labor income,0.19893929069133
+8,Corporate tax on labor income,0.258639518071705
+9,Corporate tax on labor income,0.344540323977698
+10,Corporate tax on labor income,1.07600008747825

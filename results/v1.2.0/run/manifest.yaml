@@ -1,0 +1,15 @@
+run_id: v1_2_reference-202612070835
+setting: v1_2_reference
+status: succeeded
+started: 2026-12-07 08:35:55 EST
+ai_fiscal_rev: dd607c926ab3
+ai_fiscal_dirty: no
+tax_simulator_rev: 256f03ea9647
+tax_simulator_patched: yes
+tax_data_vintage: '2026050315'
+tax_simulator_vintage: '202612070835'
+r_version: R version 4.4.2 (2024-10-31)
+argv: --multicore scenario --setting v1_2_reference --vintage 202612070835
+years: 2025:2036
+finished: 2026-12-07 09:11:35 EST
+intermediates_kept: no

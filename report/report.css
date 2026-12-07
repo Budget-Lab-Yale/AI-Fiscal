@@ -1,0 +1,37 @@
+/* Print and screen styles for the report (report/build_report.R). */
+body {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 11pt;
+  line-height: 1.5;
+  color: #1a1a1a;
+  max-width: 7in;
+  margin: 2em auto;
+  padding: 0 1em;
+}
+h1, h2, h3, .title, .author, .date {
+  font-family: Helvetica, Arial, sans-serif;
+  color: #00356b;
+}
+h1.title { font-size: 20pt; margin-bottom: 0.2em; }
+.author, .date { font-size: 11pt; margin: 0.1em 0; color: #333; }
+h2 { font-size: 15pt; margin-top: 1.6em; }
+h3 { font-size: 12pt; margin-top: 1.3em; }
+h2, h3 { break-after: avoid; }
+img { max-width: 100%; display: block; margin: 1em auto; }
+figure { margin: 1em 0; break-inside: avoid; }
+figcaption { display: none; }
+table {
+  border-collapse: collapse;
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 9pt;
+  margin: 0.8em 0 1.4em;
+  width: 100%;
+  break-inside: avoid;
+}
+th, td { padding: 4px 8px; border-bottom: 1px solid #ccc; }
+th { border-bottom: 2px solid #00356b; text-align: left; }
+a { color: #286dc0; }
+.footnotes { font-size: 9pt; }
+@media print {
+  body { max-width: none; margin: 0; padding: 0; }
+}

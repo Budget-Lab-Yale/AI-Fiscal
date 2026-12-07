@@ -1,0 +1,37 @@
+ai_speed,labor_dist,instrument_label,delta
+Slow,Proportional,Macro CIT,6.11624875679149
+Slow,Proportional,Tax credits (outlay),-0.335993464453622
+Slow,Proportional,Income tax,-0.0199256056721424
+Slow,Proportional,Payroll,-4.67251321809226
+Slow,Compressive,Macro CIT,6.11624875679149
+Slow,Compressive,Tax credits (outlay),0.443626024498954
+Slow,Compressive,Income tax,-7.22272822536343
+Slow,Compressive,Payroll,-1.22019949187666
+Slow,Expansive,Macro CIT,6.11624875679149
+Slow,Expansive,Tax credits (outlay),-1.11493600046627
+Slow,Expansive,Income tax,7.2212111016097
+Slow,Expansive,Payroll,-8.14222782896127
+Moderate,Proportional,Macro CIT,28.9071216700658
+Moderate,Proportional,Tax credits (outlay),1.598403507396
+Moderate,Proportional,Income tax,85.1841541148797
+Moderate,Proportional,Payroll,18.1576799818936
+Moderate,Compressive,Macro CIT,28.9071216700658
+Moderate,Compressive,Tax credits (outlay),7.96898220445755
+Moderate,Compressive,Income tax,23.57525929349
+Moderate,Compressive,Payroll,47.8964223306609
+Moderate,Expansive,Macro CIT,28.9071216700658
+Moderate,Expansive,Tax credits (outlay),-4.65031423747408
+Moderate,Expansive,Income tax,149.464246943969
+Moderate,Expansive,Payroll,-12.69282214331
+Rapid,Proportional,Macro CIT,64.1837460967301
+Rapid,Proportional,Tax credits (outlay),2.20462794914731
+Rapid,Proportional,Income tax,158.230130875468
+Rapid,Proportional,Payroll,24.9415442097668
+Rapid,Compressive,Macro CIT,64.1837460967301
+Rapid,Compressive,Tax credits (outlay),15.370245824538
+Rapid,Compressive,Income tax,33.6833125791532
+Rapid,Compressive,Payroll,85.1673517084339
+Rapid,Expansive,Macro CIT,64.1837460967301
+Rapid,Expansive,Tax credits (outlay),-10.3870626974508
+Rapid,Expansive,Income tax,293.934357896602
+Rapid,Expansive,Payroll,-39.9890263911943
