@@ -68,6 +68,9 @@ todo.md
 # public release. Provenance lives in CLAUDE.md's "Repo lineage" section.
 docs/CODE_REVIEW_*.md
 docs/repo_consolidation.md
+# Slide-deck outlines and chart data (decks/build_deck_data.R) — working
+# material for presentations, not part of the GitHub release.
+decks/
 
 # Word copy of the methodology — the canonical source is the tracked
 # docs/ai_fiscal_methodology.md; avoid shipping a second copy that drifts.

@@ -878,8 +878,9 @@ reference run.
   draft change note for the article update.
 - *Left for the release itself:* the publish step into
   `budget-lab-charts` (F4), the article text, the tag, and adding the
-  release run to the repository. `decks/build_deck_data.R` still names
-  the October reference run.
+  release run to the repository (since done: `results/v1.2.0/`).
+- *Decks (2026-12-08).* The deck outlines and chart data (`decks/`) are
+  not part of the GitHub release; they are kept locally and gitignored.
 
 ## Version 1.3
 
