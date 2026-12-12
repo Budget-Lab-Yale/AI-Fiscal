@@ -199,6 +199,42 @@ automated reads, so CBO's February outlook was read from the govinfo copy
 - **D8. Tax-Data rebuild.** In Version 1.3 or later; the gains concept.
 - **D9. A current-trend path.** Whether to add a fourth path that extends
   the observed 2025-2026 change, beside the three presets.
+- **D10. BLSMM version and baseline for debt to GDP.** The debt-to-GDP
+  step (`code/15_blsmm_debt_gdp.R`, Appendix Figure 4) runs the Budget Lab
+  Small Macro Model (BLSMM). Version 1.2's reference run
+  (`v1_2_reference-202612070835`) used a clone whose `model/` and `data/`
+  equal BLSMM `v1.8.0` (`65df894`), the version behind v1.0.0 and v1.0.1.
+  BLSMM `main` has since moved in two ways:
+  - **Two corrections** (BLSMM PR #10, `f1b4a3f`, merged 2026-11-04) [25]:
+    the first year's potential-growth deviation now feeds the outlay
+    ratio, and the debt proxy uses the baseline's year-by-year effective
+    rate instead of a flat 3.25 percent. Measured 2026-12-11 on Version
+    1.2's FY2030 revenue changes, same CBO February 2026 baseline: every
+    2030 debt-to-GDP decline is larger, by 0.08-0.09 points (Slow),
+    0.78-0.79 (Moderate), and 1.58-1.59 (Rapid). Moderate, labor share
+    falls, proportional rule: −3.93 → −4.72 points. `v1.8.0` reproduces
+    the run's published figures exactly. Comparison:
+    `output/blsmm_v1_8_0_vs_f1b4a3f/a_vs_b_2030.csv` (local, gitignored).
+  - **A new default baseline** (BLSMM `v1.8.1`, PR #14, 2026-11-30) [26]:
+    calibrated to the Philadelphia Fed's 2026 Q4 Survey of Professional
+    Forecasters, forecast years FY2027-2036. It overwrites the
+    `data/blsmm_v1_8_*.csv` files the step reads by name; the CBO
+    February 2026 baseline moved to `data/baselines/cbo_2026_02/`. The
+    step as written would run on the new baseline without error, and its
+    2025 start year and phase-in assume the old forecast window.
+
+  To decide: the BLSMM pin for Version 1.3 (the corrected code is the
+  default; open PR #3 adds the pin check and should read the pin from the
+  run's `inputs/params.yaml`); which BLSMM baseline goes with D1-D5's
+  re-anchoring (CBO February 2026, consistent with our tax baseline, or
+  the survey baseline); and whether to target AI-Fiscal's own GDP gap.
+  BLSMM now hits Karger's growth rate from its own baseline (1.93 percent
+  a year over 2025-2030, against 1.91 for CBO's path), so its 2030 GDP
+  gain is slightly below ours (Moderate +3.28 against +3.41 percent;
+  Rapid +6.79 against +6.99). The window outputs (section 7, item 5) need
+  debt to GDP by year, which the step does not yet produce: it runs one
+  year, phases revenue in linearly, and records no BLSMM commit in the
+  run manifest.
 
 ## 7. Work, in order
 
@@ -223,7 +259,8 @@ automated reads, so CBO's February outlook was read from the govinfo copy
 4. **Bridge.** Version 1.2 → each re-anchoring step → Version 1.3, at
    FY2030 and for the window, one run per step.
 5. **Window outputs.** Long-format tables and one workbook (plan, E1b and
-   E2); debt to GDP by year; the ten-year figure set (figure plan F5) in
+   E2); debt to GDP by year, on the BLSMM version and baseline D10 sets;
+   the ten-year figure set (figure plan F5) in
    the `ai-fiscal` collection; the early-evidence exhibit.
 6. **Tax-Data rebuild**, if D8 puts it here: the gains concept, a
    single-year run on the rebuilt file at the current pin, then its own
@@ -297,3 +334,9 @@ automated reads, so CBO's February outlook was read from the govinfo copy
     Research Institute, first published 2026-03-31, last revised
     2026-05-20 (v1.1),
     <https://forecastingresearch.org/pdf/economic-effects-of-ai.pdf>.
+25. Budget-Lab-Small-Macro-Model pull request #10, "Match Excel psi
+    first-year feedback and RG_base debt-proxy anchor", merged 2026-11-04,
+    <https://github.com/Budget-Lab-Yale/Budget-Lab-Small-Macro-Model/pull/10>.
+26. Budget-Lab-Small-Macro-Model pull request #14, "Default baseline
+    calibrated to the 2026 Q4 SPF (v1.8.1)", merged 2026-11-30,
+    <https://github.com/Budget-Lab-Yale/Budget-Lab-Small-Macro-Model/pull/14>.
